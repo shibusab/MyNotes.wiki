@@ -1,0 +1,56 @@
+Inject Connections
+1) In DbContext Controller
+1.a) appsettings.json
+
+`"AllowedHosts": "*",`
+  `"ConnectionStrings": {`
+    `"MeetingsConnectionString": "Data Source= full connection string"`
+  `}`
+
+1.b) Startup.cs
+
+ `private void CreateServiceProvider(IServiceCollection services)`
+        `{`
+            `services.AddDbContext<UserAccountDbContext>(options =>`
+                `options.UseSqlServer(Configuration.GetConnectionString("MeetingsConnectionString"))`
+            `);`
+        `}`
+
+1.c) Controller
+
+`public class UserAccountController : Controller`
+`{`
+        `public readonly UserAccountDbContext userAccountDbContext;`
+        `public UserAccountController(UserAccountDbContext userAccountDbContext)`
+        `{`
+            `this.userAccountDbContext = userAccountDbContext;`
+        `}`
+`}`
+
+
+2. Inject Connection String
+2.a) appsettings.json
+
+`"AllowedHosts": "*",`
+  `"ConnectionStrings": {`
+    `"MeetingsConnectionString": "Data Source= full connection string"`
+  `}`
+
+2.b) Startup.cs
+
+   `private void CreateServiceProvider(IServiceCollection services)`
+    `{`
+            `var connectionString = Configuration.GetConnectionString("MeetingsConnectionString");`
+            `services.AddTransient<IUserAccountService>(s => new UserAccountService(connectionString));`
+    `}`
+2.c) Controller
+
+    `public class UserAccountController : Controller`
+    `{`
+        `public IUserAccountService userService;`
+        
+        `public UserAccountController(IUserAccountService userService)`
+        `{`
+            `this.userService = userService;`
+        `}`
+    `}`
